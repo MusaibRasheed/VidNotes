@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Check,
   Copy,
+  Download,
   Plus,
   Sparkles,
 } from 'lucide-react';
@@ -11,12 +12,14 @@ import NoteItem from '../components/NoteItem.jsx';
 import YouTubePlayer from '../components/YouTubePlayer.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotes } from '../context/NotesContext.jsx';
-import { parseTimestamp } from '../data/mockVideos.js';
+import { useToast } from '../context/ToastContext.jsx';
+import { parseTimestamp, formatTimestamp } from '../data/mockVideos.js';
 
 export default function VideoNotesPage() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { getVideoById, addNote, updateNote, deleteNote, voteNote } = useNotes();
+  const { getVideoById, addNote, updateNote, deleteNote, voteNote, toggleReviewed } = useNotes();
+  const { addToast } = useToast();
 
   const video = getVideoById(id);
 
@@ -39,6 +42,10 @@ export default function VideoNotesPage() {
       return a.timestamp - b.timestamp;
     });
   }, [video, noteSort]);
+
+  const reviewedCount = video?.notes.filter((n) => n.reviewed).length || 0;
+  const totalNotes = video?.notes.length || 0;
+  const progress = totalNotes > 0 ? Math.round((reviewedCount / totalNotes) * 100) : 0;
 
   if (!video) {
     return (
@@ -66,6 +73,59 @@ export default function VideoNotesPage() {
     navigator.clipboard?.writeText(window.location.href);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+    addToast({ message: 'Link copied to clipboard', type: 'success' });
+  }
+
+  function generateMarkdown() {
+    if (!video) return '';
+    const lines = [];
+    lines.push(`# ${video.title}`);
+    lines.push('');
+    lines.push(`**Channel:** ${video.channel}`);
+    lines.push(`**Source:** https://www.youtube.com/watch?v=${video.youtubeId}`);
+    lines.push(`**Duration:** ${video.duration}`);
+    lines.push('');
+    lines.push(`## AI Video Summary`);
+    lines.push('');
+    lines.push(video.summary);
+    lines.push('');
+    lines.push(`## Timestamped Notes`);
+    lines.push('');
+
+    const sorted = [...video.notes].sort((a, b) => a.timestamp - b.timestamp);
+    sorted.forEach((note) => {
+      const time = formatTimestamp(note.timestamp);
+      const checked = note.reviewed ? '[x]' : '[ ]';
+      lines.push(`- ${checked} ${time} — **${note.title}**`);
+      lines.push(`  ${note.content}`);
+      lines.push('');
+    });
+
+    return lines.join('\n');
+  }
+
+  async function handleCopyMarkdown() {
+    const md = generateMarkdown();
+    try {
+      await navigator.clipboard.writeText(md);
+      addToast({ message: 'Markdown copied to clipboard', type: 'success' });
+    } catch (err) {
+      addToast({ message: 'Failed to copy markdown', type: 'error' });
+    }
+  }
+
+  function handleDownloadMarkdown() {
+    const md = generateMarkdown();
+    const blob = new Blob([md], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${video.youtubeId || 'video'}-notes.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    addToast({ message: 'Notes downloaded as .md', type: 'success' });
   }
 
   function handleAddNote(e) {
@@ -88,6 +148,8 @@ export default function VideoNotesPage() {
       content: newContent,
       author: user?.username || 'guest_learner',
     });
+
+    addToast({ message: 'Note published', type: 'success' });
 
     setNewTitle('');
     setNewContent('');
@@ -121,6 +183,22 @@ export default function VideoNotesPage() {
               Share notes
             </>
           )}
+        </button>
+        <button
+          type="button"
+          onClick={handleCopyMarkdown}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:text-white"
+        >
+          <Copy className="h-3.5 w-3.5" />
+          Copy Markdown
+        </button>
+        <button
+          type="button"
+          onClick={handleDownloadMarkdown}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-700 hover:text-white"
+        >
+          <Download className="h-3.5 w-3.5" />
+          Download .md
         </button>
       </div>
 
@@ -195,6 +273,28 @@ export default function VideoNotesPage() {
                 <Plus className="h-3.5 w-3.5" />
                 Add Note
               </button>
+            </div>
+          </div>
+
+          {/* Study Progress Tracker */}
+          <div className="mt-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <span className="text-xs font-medium text-slate-300">
+                Study Progress
+              </span>
+              <span className="text-xs font-semibold text-indigo-300">
+                {reviewedCount} of {totalNotes} sections reviewed
+              </span>
+            </div>
+            <div className="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden border border-slate-700/50">
+              <div
+                className={`h-full bg-indigo-500 rounded-full transition-all duration-500 ${progress === 100 ? 'bg-emerald-500' : ''}`}
+                style={{ width: `${progress}%` }}
+                role="progressbar"
+                aria-valuenow={progress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              />
             </div>
           </div>
 
@@ -280,7 +380,11 @@ export default function VideoNotesPage() {
                   onUpdate={(noteId, payload) =>
                     updateNote(video.id, noteId, payload)
                   }
-                  onDelete={(noteId) => deleteNote(video.id, noteId)}
+                  onDelete={(noteId) => {
+                    deleteNote(video.id, noteId);
+                    addToast({ message: 'Note deleted', type: 'info' });
+                  }}
+                  onReviewed={(noteId) => toggleReviewed(video.id, noteId)}
                 />
               ))
             )}

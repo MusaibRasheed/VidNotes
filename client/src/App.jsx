@@ -2,6 +2,7 @@ import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { NotesProvider } from './context/NotesContext.jsx';
+import { ToastProvider } from './context/ToastContext.jsx';
 import HomePage from './pages/HomePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
@@ -29,18 +30,20 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <NotesProvider>
-          <div className="min-h-screen bg-slate-950 text-slate-100">
-            <Navbar />
-            <main>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/video/:id" element={<VideoNotesPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/signup" element={<SignupPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </main>
-          </div>
+          <ToastProvider>
+            <div className="min-h-screen bg-slate-950 text-slate-100">
+              <Navbar />
+              <main>
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/video/:id" element={<VideoNotesPage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/signup" element={<SignupPage />} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </main>
+            </div>
+          </ToastProvider>
         </NotesProvider>
       </AuthProvider>
     </BrowserRouter>

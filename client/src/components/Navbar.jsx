@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { BookOpenText, LogOut, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotes } from '../context/NotesContext.jsx';
@@ -6,6 +6,12 @@ import { useNotes } from '../context/NotesContext.jsx';
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { backendHealth } = useNotes();
+  const location = useLocation();
+
+  // Hide the global navbar on auth pages so they have a clean full-screen layout
+  if (location.pathname === '/login' || location.pathname === '/signup') {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">

@@ -7,10 +7,11 @@ import {
   Trash2,
   Check,
   X,
+  CheckCircle2,
 } from 'lucide-react';
 import { formatTimestamp, parseTimestamp } from '../data/mockVideos.js';
 
-export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete }) {
+export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onReviewed }) {
   const [isEditing, setIsEditing] = useState(false);
   const [timestampInput, setTimestampInput] = useState(formatTimestamp(note.timestamp));
   const [titleInput, setTitleInput] = useState(note.title);
@@ -156,6 +157,18 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete }) {
                 <h3 className="text-sm font-semibold text-white sm:text-base">
                   {note.title}
                 </h3>
+                <button
+                  type="button"
+                  onClick={() => onReviewed?.(note.id)}
+                  title={note.reviewed ? 'Mark as not reviewed' : 'Mark as reviewed'}
+                  className={`rounded-lg p-1.5 transition ${
+                    note.reviewed
+                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                      : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                  }`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                </button>
               </div>
 
               <div className="flex items-center gap-1">

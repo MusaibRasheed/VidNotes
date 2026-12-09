@@ -95,6 +95,7 @@ export function NotesProvider({ children }) {
           votes: 1,
           userVote: 1,
           edited: false,
+          reviewed: false,
         },
         {
           id: `n-${Date.now()}-2`,
@@ -106,6 +107,7 @@ export function NotesProvider({ children }) {
           votes: 1,
           userVote: 0,
           edited: false,
+          reviewed: false,
         },
         {
           id: `n-${Date.now()}-3`,
@@ -117,6 +119,7 @@ export function NotesProvider({ children }) {
           votes: 1,
           userVote: 0,
           edited: false,
+          reviewed: false,
         },
       ],
     };
@@ -135,6 +138,7 @@ export function NotesProvider({ children }) {
       votes: 1,
       userVote: 1,
       edited: false,
+      reviewed: false,
     };
 
     setVideos((prev) =>
@@ -202,6 +206,20 @@ export function NotesProvider({ children }) {
     );
   }
 
+  function toggleReviewed(videoId, noteId) {
+    setVideos((prev) =>
+      prev.map((video) => {
+        if (video.id !== videoId) return video;
+        return {
+          ...video,
+          notes: video.notes.map((note) =>
+            note.id === noteId ? { ...note, reviewed: !note.reviewed } : note
+          ),
+        };
+      })
+    );
+  }
+
   return (
     <NotesContext.Provider
       value={{
@@ -213,6 +231,7 @@ export function NotesProvider({ children }) {
         updateNote,
         deleteNote,
         voteNote,
+        toggleReviewed,
       }}
     >
       {children}
