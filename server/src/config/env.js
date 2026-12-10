@@ -32,12 +32,26 @@ if (isPlaceholderMongoUri) {
   );
 }
 
+const llmApiKey = (process.env.LLM_API_KEY || '').trim();
+const openaiApiKey = (
+  process.env.OPENAI_API_KEY ||
+  (llmApiKey.startsWith('sk-') ? llmApiKey : '')
+).trim();
+const geminiApiKey = (
+  process.env.GEMINI_API_KEY ||
+  (llmApiKey.startsWith('AIza') ? llmApiKey : '')
+).trim();
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port,
   clientUrl,
   mongodbUri: isPlaceholderMongoUri ? '' : rawMongoUri,
-  llmApiKey: (process.env.LLM_API_KEY || '').trim(),
+  llmApiKey,
+  openaiApiKey,
+  geminiApiKey,
+  ffmpegPath: (process.env.FFMPEG_PATH || 'ffmpeg').trim(),
+  ytDlpPath: (process.env.YT_DLP_PATH || 'yt-dlp').trim(),
 };
 
 export default env;

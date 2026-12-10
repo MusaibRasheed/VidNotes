@@ -11,7 +11,15 @@ import {
 } from 'lucide-react';
 import { formatTimestamp, parseTimestamp } from '../data/mockVideos.js';
 
-export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onReviewed }) {
+export default function NoteItem({
+  note,
+  isActive = false,
+  onSeek,
+  onVote,
+  onUpdate,
+  onDelete,
+  onReviewed,
+}) {
   const [isEditing, setIsEditing] = useState(false);
   const [timestampInput, setTimestampInput] = useState(formatTimestamp(note.timestamp));
   const [titleInput, setTitleInput] = useState(note.title);
@@ -48,17 +56,23 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
   }
 
   return (
-    <article className="flex gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 transition hover:border-slate-700">
+    <article
+      className={`flex gap-3 rounded-2xl border p-4 transition ${
+        isActive
+          ? 'border-[#16c47f]/60 bg-[#0d1924] shadow-lg shadow-[#16c47f]/5'
+          : 'border-[#1b2336] bg-[#0b101b] hover:border-[#2a3652]'
+      }`}
+    >
       {/* Voting column */}
-      <div className="flex flex-col items-center justify-start gap-1 rounded-xl border border-slate-800/80 bg-slate-950/60 px-2 py-2">
+      <div className="flex flex-col items-center justify-start gap-1 rounded-xl border border-[#192236] bg-[#060913]/80 px-2 py-2">
         <button
           type="button"
           onClick={() => onVote(note.id, 1)}
           aria-label="Upvote note"
           className={`rounded-md p-1 transition ${
             note.userVote === 1
-              ? 'bg-emerald-500/20 text-emerald-400'
-              : 'text-slate-400 hover:bg-slate-800 hover:text-emerald-300'
+              ? 'bg-[#16c47f]/20 text-[#18c783]'
+              : 'text-slate-400 hover:bg-slate-800 hover:text-[#18c783]'
           }`}
         >
           <ChevronUp className="h-5 w-5" />
@@ -66,7 +80,7 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
         <span
           className={`text-sm font-semibold tabular-nums ${
             note.votes > 0
-              ? 'text-emerald-400'
+              ? 'text-[#18c783]'
               : note.votes < 0
                 ? 'text-rose-400'
                 : 'text-slate-300'
@@ -100,7 +114,7 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
                   value={timestampInput}
                   onChange={(e) => setTimestampInput(e.target.value)}
                   placeholder="02:15"
-                  className="ml-2 w-24 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  className="ml-2 w-24 rounded-lg border border-[#1f293d] bg-[#060913] px-2.5 py-1 text-sm text-white focus:border-[#16c47f] focus:outline-none"
                 />
               </label>
             </div>
@@ -110,7 +124,7 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
               value={titleInput}
               onChange={(e) => setTitleInput(e.target.value)}
               placeholder="Note heading"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm font-medium text-white focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-[#1f293d] bg-[#060913] px-3 py-1.5 text-sm font-medium text-white focus:border-[#16c47f] focus:outline-none"
             />
 
             <textarea
@@ -118,7 +132,7 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
               value={contentInput}
               onChange={(e) => setContentInput(e.target.value)}
               placeholder="Write your note..."
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-[#1f293d] bg-[#060913] px-3 py-2 text-sm text-slate-200 focus:border-[#16c47f] focus:outline-none"
             />
 
             {error && <p className="text-xs text-rose-400">{error}</p>}
@@ -126,7 +140,7 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
             <div className="flex items-center gap-2">
               <button
                 type="submit"
-                className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-500"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#16c47f] px-3 py-1.5 text-xs font-semibold text-[#06140e] transition hover:bg-[#1bd68c]"
               >
                 <Check className="h-3.5 w-3.5" />
                 Save
@@ -134,7 +148,7 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#1f293d] px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800"
               >
                 <X className="h-3.5 w-3.5" />
                 Cancel
@@ -149,7 +163,7 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
                   type="button"
                   onClick={() => onSeek(note.timestamp)}
                   title="Jump video to this timestamp"
-                  className="inline-flex items-center gap-1 rounded-lg bg-indigo-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-indigo-300 ring-1 ring-indigo-500/30 transition hover:bg-indigo-500/25 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#16c47f]/15 px-2.5 py-1 font-mono text-xs font-semibold text-[#18c783] ring-1 ring-[#16c47f]/30 transition hover:bg-[#16c47f]/25 hover:text-white"
                 >
                   <Play className="h-3 w-3 fill-current" />
                   {formatTimestamp(note.timestamp)}
@@ -157,13 +171,18 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
                 <h3 className="text-sm font-semibold text-white sm:text-base">
                   {note.title}
                 </h3>
+                {isActive && (
+                  <span className="rounded-full bg-[#16c47f]/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#18c783]">
+                    Playing
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => onReviewed?.(note.id)}
                   title={note.reviewed ? 'Mark as not reviewed' : 'Mark as reviewed'}
                   className={`rounded-lg p-1.5 transition ${
                     note.reviewed
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                      ? 'bg-[#16c47f]/20 text-[#18c783] border border-[#16c47f]/30'
                       : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                   }`}
                 >
@@ -182,7 +201,7 @@ export default function NoteItem({ note, onSeek, onVote, onUpdate, onDelete, onR
                 </button>
                 <button
                   type="button"
-                  onClick={() => onDelete(note.id)}
+                  onClick={() => onDelete(note)}
                   title="Delete note"
                   className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-rose-400"
                 >

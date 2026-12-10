@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import env from './config/env.js';
 import { getDbStatus } from './config/db.js';
+import videosRouter from './routes/videos.js';
 
 const app = express();
 
@@ -23,6 +24,8 @@ app.get('/api/health', (_req, res) => {
     db: getDbStatus(),
   });
 });
+
+app.use('/api/videos', videosRouter);
 
 // 404 handler
 app.use((req, res) => {

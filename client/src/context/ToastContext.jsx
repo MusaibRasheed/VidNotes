@@ -21,9 +21,9 @@ export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
   const addToast = useCallback(
-    ({ message, type = 'info', duration = 4000 }) => {
+    ({ message, type = 'info', duration = 4000, action = null }) => {
       const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev, { id, message, type, duration }]);
+      setToasts((prev) => [...prev, { id, message, type, duration, action }]);
 
       if (duration > 0) {
         setTimeout(() => {
@@ -61,17 +61,29 @@ export function useToast() {
 }
 
 function ToastItem({ toast, onRemove }) {
-  const { id, message, type } = toast;
+  const { id, message, type, action } = toast;
   const Icon = ICONS[type] || Info;
   const style = TYPE_STYLES[type] || TYPE_STYLES.info;
 
   return (
     <div
-      className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl animate-in slide-in-from-bottom-4 fade-in duration-200 ${style}`}
+      className={`pointer-events-auto flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl animate-in slide-in-from-bottom-4 fade-in duration-200 ${style}`}
       role="alert"
     >
       <Icon className="h-4 w-4 shrink-0" />
       <span className="truncate">{message}</span>
+      {action && (
+        <button
+          type="button"
+          onClick={() => {
+            action.onClick?.();
+            onRemove(id);
+          }}
+          className="ml-1 rounded-md bg-white/15 px-2 py-0.5 text-xs font-semibold text-white hover:bg-white/25 transition"
+        >
+          {action.label}
+        </button>
+      )}
       <button
         type="button"
         onClick={() => onRemove(id)}

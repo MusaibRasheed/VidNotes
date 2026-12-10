@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { NotesProvider } from './context/NotesContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import HomePage from './pages/HomePage.jsx';
+import LibraryPage from './pages/LibraryPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
 import VideoNotesPage from './pages/VideoNotesPage.jsx';
@@ -17,7 +18,7 @@ function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-6 inline-block rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500"
+        className="mt-6 inline-block rounded-xl bg-[#16c47f] px-4 py-2 text-sm font-semibold text-[#06140e] hover:bg-[#1bd68c]"
       >
         Go to Explore
       </Link>
@@ -31,11 +32,12 @@ export default function App() {
       <AuthProvider>
         <NotesProvider>
           <ToastProvider>
-            <div className="min-h-screen bg-slate-950 text-slate-100">
+            <div className="min-h-screen bg-[#060913] text-slate-100">
               <Navbar />
               <main>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/library" element={<LibraryPage />} />
                   <Route path="/video/:id" element={<VideoNotesPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignupPage />} />
